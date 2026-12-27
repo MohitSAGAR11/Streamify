@@ -2,17 +2,23 @@ import { upsertStreamUser } from "../lib/stream.js";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 
+const REQUIRED_PROFILE_FIELDS = ["fullName", "bio", "nativeLanguage", "learningLanguage", "location"];
+const PROFILE_FIELDS = [...REQUIRED_PROFILE_FIELDS, "profilePic"];
+
+// anything else in a request could reach the database as a query operator
+const isText = (value) => typeof value === "string" && value !== "";
+
 export async function signup(req, res) {
   const { email, password, fullName } = req.body;
   try {
-    if (!email || !password || !fullName) {
+    if (!isText(email) || !isText(password) || !isText(fullName)) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
     if (password.length < 6) {
       return res
         .status(400)
-        .from({ message: "Password must be atleast 6 characters" });
+        .json({ message: "Password must be atleast 6 characters" });
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -75,7 +81,7 @@ export async function login(req, res) {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!isText(email) || !isText(password)) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
@@ -115,27 +121,20 @@ export async function onboard(req, res) {
   try {
     const userId = req.user._id;
 
-    const { fullName, bio, nativeLanguage, learningLanguage, location } = req.body;
+    const missingFields = REQUIRED_PROFILE_FIELDS.filter((field) => !isText(req.body[field]));
 
-    if (!fullName || !bio || !nativeLanguage || !learningLanguage || !location) {
-      return res.status(400).json({
-        message: "All fields are required",
-        missingFields: [
-          !fullName && "fullName",
-          !bio && "bio",
-          !nativeLanguage && "nativeLanguage",
-          !learningLanguage && "learningLanguage",
-          !location && "location",
-        ].filter(Boolean),
-      });
+    if (missingFields.length > 0) {
+      return res.status(400).json({ message: "All fields are required", missingFields });
     }
+
+    // only these fields, so a request can't change an email, a password or a friends list
+    const profile = Object.fromEntries(
+      PROFILE_FIELDS.filter((field) => isText(req.body[field])).map((field) => [field, req.body[field]])
+    );
 
     const updatedUser = await User.findByIdAndUpdate(
       userId,
-      {
-        ...req.body,
-        isOnboarded: true,
-      },
+      { ...profile, isOnboarded: true },
       { new: true }
     );
 

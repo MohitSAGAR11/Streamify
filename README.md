@@ -23,6 +23,7 @@ A real-time chat and video calling application built for 1-on-1 and group conver
 - 🔐 **JWT-based authentication**
 - 🚪 **Protected routes** for authenticated users
 - 🗝 **Password hashing** and secure token storage
+- 🧾 **Profile updates** save only the profile fields, never an email, a password or a friends list
 - ⚡ **Logout functionality**
 
 ### 4. Social Features
