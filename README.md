@@ -64,15 +64,22 @@ Backend API: https://streamify-n8va.onrender.com
 
 ### Backend (`/backend`)
 
-Create a `.env` file in the backend directory:
+Copy the example file and fill in your own values:
 
-```env
-PORT = 5001
-MONGO_URL = ???
-STREAM_API_KEY = ???
-STREAM_API_SECRET = ???
-JWT_SECRET_KEY = ???
+```bash
+cp backend/.env.example backend/.env
 ```
+
+| Name | Value |
+|------|-------|
+| `PORT` | Port for the API, for example `5001` |
+| `MONGO_URL` | MongoDB connection string |
+| `STREAM_API_KEY` | Stream app key |
+| `STREAM_API_SECRET` | Stream app secret |
+| `JWT_SECRET_KEY` | A long random string used to sign login tokens |
+| `NODE_ENV` | `development` locally, `production` when deployed |
+
+`.env` files are ignored by git. Keep real values out of the repository and set them in your host's environment settings when deploying.
 
 ### Frontend (`/frontend`)
 
