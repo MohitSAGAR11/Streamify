@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ShipWheelIcon } from "lucide-react";
 import useSignUp from "../hooks/useSignUp.js";
+import { errorMessage } from "../lib/errorMessage.js";
 
 const SignUpPage = () => {
   const [signupData, setSignupData] = useState({
@@ -32,6 +33,13 @@ const SignUpPage = () => {
               Streamify
             </span>
           </div>
+
+          {/* ERROR MESSAGE DISPLAY */}
+          {error && (
+            <div className="alert alert-error mb-4" role="alert">
+              <span>{errorMessage(error)}</span>
+            </div>
+          )}
 
           <div className="w-full">
             <form onSubmit={handleSignup}>

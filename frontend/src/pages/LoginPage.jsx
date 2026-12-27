@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { ShipWheelIcon } from "lucide-react";
 import { useLogin } from "../hooks/useLogin.js";
+import { errorMessage } from "../lib/errorMessage.js";
 
 const LoginPage = () => {
   const [loginData, setLoginData] = useState({
@@ -35,9 +36,8 @@ const LoginPage = () => {
 
           {/* ERROR MESSAGE DISPLAY */}
           {error && (
-            <div className="alert alert-error mb-4">
-              {/* <span>{error.response.data.message}</span> */}
-              console.log({error})
+            <div className="alert alert-error mb-4" role="alert">
+              <span>{errorMessage(error)}</span>
             </div>
           )}
 
