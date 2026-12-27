@@ -168,14 +168,15 @@ export async function getFriendRequests(req, res) {
       "fullName profilePic nativeLanguage learningLanguage"
     );
 
+    // requests I sent that the other person accepted
     const acceptedReqs = await FriendRequest.find({
-      recipient: req.user.id,
+      sender: req.user.id,
       status: "accepted",
-    }).populate("sender", "fullName profilePic");
+    }).populate("recipient", "fullName profilePic");
 
     res.status(200).json({ incomingReqs, acceptedReqs });
   } catch (error) {
-    confirm.log("Error in getFriendRequest controller", error.message);
+    console.log("Error in getFriendRequest controller", error.message);
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
