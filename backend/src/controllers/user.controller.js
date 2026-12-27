@@ -1,20 +1,51 @@
 import User from "../models/User.js";
 import FriendRequest from "../models/FriendRequest.js";
 
+// only what the home page shows; emails and hashes stay on the server
+const PUBLIC_FIELDS = "fullName profilePic bio location nativeLanguage learningLanguage";
+const PAGE_SIZE = 20;
+const MAX_PAGE_SIZE = 50;
+const MAX_PAGE = 1_000_000;
+
+// returns the whole number in a query value, or null if it isn't one between 1 and max
+function readCount(value, fallback, max) {
+  if (value === undefined) return fallback;
+  if (typeof value !== "string" || !/^\d+$/.test(value)) return null;
+  const count = Number(value);
+  return count >= 1 && count <= max ? count : null;
+}
+
 export async function getRecommnededUsers(req, res) {
   try {
+    const page = readCount(req.query.page, 1, MAX_PAGE);
+    const limit = readCount(req.query.limit, PAGE_SIZE, MAX_PAGE_SIZE);
+    if (page === null || limit === null) {
+      return res.status(400).json({ message: "Invalid page or limit" });
+    }
+
     const currentUserId = req.user.id;
     const currentUser = req.user;
 
-    const recommendedUsers = await User.find({
+    // one extra row tells us whether another page exists
+    const found = await User.find({
       $and: [
         { _id: { $ne: currentUserId } }, // exclude current user
         { _id: { $nin: currentUser.friends } }, // exclude current user's friends
         { isOnboarded: true },
       ],
-    });
+    })
+      .select(PUBLIC_FIELDS)
+      .sort({ _id: 1 })
+      .skip((page - 1) * limit)
+      .limit(limit + 1);
 
-    res.status(200).json({ success: true, recommendedUsers });
+    res.status(200).json({
+      success: true,
+      recommendedUsers: found.slice(0, limit),
+      page,
+      limit,
+      hasMore: found.length > limit,
+    });
   } catch (error) {
     console.log("Error in getRecommendedUsers controller", error.message);
     res.status(500).json({ message: "Internal Server Error" });

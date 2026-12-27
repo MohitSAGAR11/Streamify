@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
   getOutgoingFriendReqs,
@@ -28,10 +33,20 @@ const HomePage = () => {
     queryFn: getUserFriends,
   });
 
-  const { data: recommendedUsers = [], isLoading: loadingUsers } = useQuery({
+  const {
+    data: userPages,
+    isLoading: loadingUsers,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useInfiniteQuery({
     queryKey: ["users"],
     queryFn: getRecommendedUsers,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
   });
+  const recommendedUsers = userPages?.pages.flatMap((page) => page.recommendedUsers) ?? [];
 
   const { data: outgoingFriendReqs } = useQuery({
     queryKey: ["outgoingFriendReqs"],
@@ -44,8 +59,6 @@ const HomePage = () => {
       queryClient.invalidateQueries({ queryKey: ["outgoingFriendReqs"] }),
   });
 
-
-  console.log(recommendedUsers)
   useEffect(() => {
     const outgoingIds = new Set();
     if (outgoingFriendReqs && outgoingFriendReqs.length > 0) {
@@ -180,6 +193,21 @@ const HomePage = () => {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {hasNextPage && (
+            <div className="flex flex-col items-center gap-2 mt-6">
+              {isFetchNextPageError && (
+                <p className="text-sm text-error">Could not load more people. Please try again.</p>
+              )}
+              <button
+                className="btn btn-outline"
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+              >
+                {isFetchingNextPage ? "Loading..." : "Load more"}
+              </button>
             </div>
           )}
         </section>

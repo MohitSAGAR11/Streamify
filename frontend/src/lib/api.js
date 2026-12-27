@@ -35,9 +35,9 @@ export async function getUserFriends() {
   return response.data;
 }
 
-export async function getRecommendedUsers() {
-  const response = await axiosInstance.get("/users");
-  return response.data.recommendedUsers;
+export async function getRecommendedUsers({ pageParam = 1 } = {}) {
+  const response = await axiosInstance.get("/users", { params: { page: pageParam } });
+  return response.data;
 }
 
 export async function getOutgoingFriendReqs() {
