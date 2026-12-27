@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Routes } from "react-router";
 import { Route } from "react-router";
 import { Navigate } from "react-router";
@@ -5,8 +6,6 @@ import HomePage from "./pages/HomePage.jsx";
 import SignUpPage from "./pages/SignUpPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NotificationPage from "./pages/NotificationsPage.jsx";
-import CallPage from "./pages/CallPage.jsx";
-import ChatPage from "./pages/ChatPage.jsx";
 import OnboardingPage from "./pages/OnboardingPage.jsx";
 import toast, { Toaster } from "react-hot-toast";
 import PageLoader from "./components/PageLoader.jsx";
@@ -14,6 +13,11 @@ import useAuthUser from "./hooks/useAuthUser.js";
 import Layout from "./components/Layout.jsx";
 import { useThemeStore } from "./store/useThemeStore.js";
 import FriendsPage from "./pages/FriendsPage.jsx";
+import LazyPage from "./components/LazyPage.jsx";
+
+// the video and chat SDKs are large, so they load only when these pages open
+const CallPage = lazy(() => import("./pages/CallPage.jsx"));
+const ChatPage = lazy(() => import("./pages/ChatPage.jsx"));
 
 const app = () => {
   const { isLoading, authUser } = useAuthUser();
@@ -76,7 +80,9 @@ const app = () => {
           path="/call/:id"
           element={
             isAuthenticated && isOnboarded ? (
-              <CallPage />
+              <LazyPage>
+                <CallPage />
+              </LazyPage>
             ) : (
               <Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />
             )
@@ -87,7 +93,9 @@ const app = () => {
           element={
             isAuthenticated ? (
               <Layout showSidebar={false}>
-                <ChatPage />
+                <LazyPage>
+                  <ChatPage />
+                </LazyPage>
               </Layout>
             ) : (
               <Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />
