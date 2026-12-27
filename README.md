@@ -113,6 +113,20 @@ Open [http://localhost:5173](http://localhost:5173) to view the frontend.
 
 ---
 
+## 📏 Measurements
+
+**Recommended users response.** Run with `cd backend && npm run bench`. Synthetic users, no database, Node 24. "Before" is every user document in one response; "after" is the first page of 20 public profiles.
+
+| Users | Before | After (first page) |
+|-------|--------|--------------------|
+| 20 | 11,917 bytes | 5,903 bytes |
+| 100 | 59,517 bytes | 5,902 bytes |
+| 1,000 | 596,817 bytes | 5,902 bytes |
+
+**Initial JavaScript.** `cd frontend && npx vite build` (Vite 7.1.12), entry chunk before and after loading the chat and call pages on demand: 2,192.06 kB (634.07 kB gzip) to 349.71 kB (111.40 kB gzip). The chat and call pages now download their code when first opened.
+
+---
+
 ## 🛠 Tech Stack
 
 ### Frontend

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "test": "node --test --test-concurrency=2"
+    "test": "node --test --test-concurrency=2",
+    "bench": "node bench/recommended-users.js"
   },
   "keywords": [],
   "author": "",
